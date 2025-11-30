@@ -155,9 +155,9 @@ frontend:
         comment: "Home screen displays trending movies in 2-column grid layout"
         
   - task: "Home Screen - Multiple Sections"
-    implemented: false
-    working: "NA"
-    file: "app/(tabs)/home.tsx"
+    implemented: true
+    working: true
+    file: "app/(tabs)/home.tsx, lib/tmdb.ts"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
@@ -165,6 +165,9 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Need to add multiple sections (Trending, Popular, Top Rated, etc.) with horizontal scrolling"
+      - working: true
+        agent: "main"
+        comment: "Implemented 5 sections: Trending Now, Popular, Top Rated, Now Playing, Upcoming. Each section has horizontal scrolling. Added new TMDB API functions for all categories."
 
 metadata:
   created_by: "main_agent"
