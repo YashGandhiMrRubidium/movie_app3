@@ -34,9 +34,10 @@ export const getTrendingMovies = async (): Promise<Movie[]> => {
 export const getPopularMovies = async (): Promise<Movie[]> => {
   try {
     const response = await tmdbApi.get('/movie/popular');
-    return response.data.results;
-  } catch (error) {
-    console.error('Error fetching popular movies:', error);
+    return response.data.results || [];
+  } catch (error: any) {
+    console.error('Error fetching popular movies:', error?.message || error);
+    // Return empty array on error to prevent app crash
     return [];
   }
 };
@@ -44,9 +45,9 @@ export const getPopularMovies = async (): Promise<Movie[]> => {
 export const getTopRatedMovies = async (): Promise<Movie[]> => {
   try {
     const response = await tmdbApi.get('/movie/top_rated');
-    return response.data.results;
-  } catch (error) {
-    console.error('Error fetching top rated movies:', error);
+    return response.data.results || [];
+  } catch (error: any) {
+    console.error('Error fetching top rated movies:', error?.message || error);
     return [];
   }
 };
@@ -54,9 +55,9 @@ export const getTopRatedMovies = async (): Promise<Movie[]> => {
 export const getNowPlayingMovies = async (): Promise<Movie[]> => {
   try {
     const response = await tmdbApi.get('/movie/now_playing');
-    return response.data.results;
-  } catch (error) {
-    console.error('Error fetching now playing movies:', error);
+    return response.data.results || [];
+  } catch (error: any) {
+    console.error('Error fetching now playing movies:', error?.message || error);
     return [];
   }
 };
@@ -64,9 +65,9 @@ export const getNowPlayingMovies = async (): Promise<Movie[]> => {
 export const getUpcomingMovies = async (): Promise<Movie[]> => {
   try {
     const response = await tmdbApi.get('/movie/upcoming');
-    return response.data.results;
-  } catch (error) {
-    console.error('Error fetching upcoming movies:', error);
+    return response.data.results || [];
+  } catch (error: any) {
+    console.error('Error fetching upcoming movies:', error?.message || error);
     return [];
   }
 };
