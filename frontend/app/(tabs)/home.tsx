@@ -131,19 +131,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  listContainer: {
-    padding: 16,
+  section: {
+    marginBottom: 24,
   },
-  columnWrapper: {
-    justifyContent: 'space-between',
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginLeft: 16,
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  sectionLoading: {
+    height: POSTER_HEIGHT + 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  horizontalList: {
+    paddingHorizontal: 16,
   },
   movieCard: {
-    width: ITEM_WIDTH,
-    marginBottom: 16,
+    width: POSTER_WIDTH,
+    marginRight: 12,
   },
   poster: {
-    width: '100%',
-    height: ITEM_WIDTH * 1.5,
+    width: POSTER_WIDTH,
+    height: POSTER_HEIGHT,
     borderRadius: 8,
     backgroundColor: '#1a1a1a',
   },
@@ -155,7 +168,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   movieTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     color: '#fff',
     marginBottom: 4,
@@ -166,7 +179,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ratingText: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#999',
   },
 });
