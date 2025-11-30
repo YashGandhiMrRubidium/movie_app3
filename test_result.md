@@ -185,3 +185,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "App is currently running with basic features. Home screen shows trending movies in a grid. Need user input on what specific sections to add to home screen."
+  - agent: "main"
+    message: "Implemented multi-section home screen with 5 categories (Trending, Popular, Top Rated, Now Playing, Upcoming). Added backend proxy for TMDB API to avoid CORS issues. Ready for testing."
