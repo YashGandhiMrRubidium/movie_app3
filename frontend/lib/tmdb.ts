@@ -1,7 +1,8 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
 
-const TMDB_API_KEY = '3406c10b71da1ab29ee99578486e4280';
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+// Use backend proxy to avoid CORS issues
+const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || 'https://cineview-77.preview.emergentagent.com';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
 
 export interface Movie {
@@ -14,38 +15,35 @@ export interface Movie {
   release_date: string;
 }
 
-const tmdbApi = axios.create({
-  baseURL: TMDB_BASE_URL,
-  params: {
-    api_key: TMDB_API_KEY,
-  },
+const apiClient = axios.create({
+  baseURL: `${BACKEND_URL}/api/movies`,
+  timeout: 10000,
 });
 
 export const getTrendingMovies = async (): Promise<Movie[]> => {
   try {
-    const response = await tmdbApi.get('/trending/movie/day');
-    return response.data.results;
-  } catch (error) {
-    console.error('Error fetching trending movies:', error);
+    const response = await apiClient.get('/trending');
+    return response.data || [];
+  } catch (error: any) {
+    console.error('Error fetching trending movies:', error?.message || error);
     return [];
   }
 };
 
 export const getPopularMovies = async (): Promise<Movie[]> => {
   try {
-    const response = await tmdbApi.get('/movie/popular');
-    return response.data.results || [];
+    const response = await apiClient.get('/popular');
+    return response.data || [];
   } catch (error: any) {
     console.error('Error fetching popular movies:', error?.message || error);
-    // Return empty array on error to prevent app crash
     return [];
   }
 };
 
 export const getTopRatedMovies = async (): Promise<Movie[]> => {
   try {
-    const response = await tmdbApi.get('/movie/top_rated');
-    return response.data.results || [];
+    const response = await apiClient.get('/top-rated');
+    return response.data || [];
   } catch (error: any) {
     console.error('Error fetching top rated movies:', error?.message || error);
     return [];
@@ -54,8 +52,8 @@ export const getTopRatedMovies = async (): Promise<Movie[]> => {
 
 export const getNowPlayingMovies = async (): Promise<Movie[]> => {
   try {
-    const response = await tmdbApi.get('/movie/now_playing');
-    return response.data.results || [];
+    const response = await apiClient.get('/now-playing');
+    return response.data || [];
   } catch (error: any) {
     console.error('Error fetching now playing movies:', error?.message || error);
     return [];
@@ -64,8 +62,8 @@ export const getNowPlayingMovies = async (): Promise<Movie[]> => {
 
 export const getUpcomingMovies = async (): Promise<Movie[]> => {
   try {
-    const response = await tmdbApi.get('/movie/upcoming');
-    return response.data.results || [];
+    const response = await apiClient.get('/upcoming');
+    return response.data || [];
   } catch (error: any) {
     console.error('Error fetching upcoming movies:', error?.message || error);
     return [];
@@ -76,22 +74,22 @@ export const searchMovies = async (query: string): Promise<Movie[]> => {
   if (!query.trim()) return [];
   
   try {
-    const response = await tmdbApi.get('/search/movie', {
+    const response = await apiClient.get('/search', {
       params: { query },
     });
-    return response.data.results;
-  } catch (error) {
-    console.error('Error searching movies:', error);
+    return response.data || [];
+  } catch (error: any) {
+    console.error('Error searching movies:', error?.message || error);
     return [];
   }
 };
 
 export const getMovieDetails = async (id: number): Promise<Movie | null> => {
   try {
-    const response = await tmdbApi.get(`/movie/${id}`);
+    const response = await apiClient.get(`/${id}`);
     return response.data;
-  } catch (error) {
-    console.error('Error fetching movie details:', error);
+  } catch (error: any) {
+    console.error('Error fetching movie details:', error?.message || error);
     return null;
   }
 };
