@@ -1,29 +1,60 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ActivityIndicator, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ActivityIndicator, Dimensions, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { getTrendingMovies, getImageUrl, Movie } from '../../lib/tmdb';
+import { 
+  getTrendingMovies, 
+  getPopularMovies, 
+  getTopRatedMovies, 
+  getNowPlayingMovies, 
+  getUpcomingMovies,
+  getImageUrl, 
+  Movie 
+} from '../../lib/tmdb';
 import { Ionicons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
-const ITEM_WIDTH = (width - 48) / 2;
+const POSTER_WIDTH = width * 0.32;
+const POSTER_HEIGHT = POSTER_WIDTH * 1.5;
+
+interface MovieSection {
+  title: string;
+  movies: Movie[];
+  loading: boolean;
+}
 
 export default function HomeScreen() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [sections, setSections] = useState<MovieSection[]>([
+    { title: 'Trending Now', movies: [], loading: true },
+    { title: 'Popular', movies: [], loading: true },
+    { title: 'Top Rated', movies: [], loading: true },
+    { title: 'Now Playing', movies: [], loading: true },
+    { title: 'Upcoming', movies: [], loading: true },
+  ]);
   const router = useRouter();
 
   useEffect(() => {
-    loadTrendingMovies();
+    loadAllSections();
   }, []);
 
-  const loadTrendingMovies = async () => {
-    setLoading(true);
-    const data = await getTrendingMovies();
-    setMovies(data);
-    setLoading(false);
+  const loadAllSections = async () => {
+    const [trending, popular, topRated, nowPlaying, upcoming] = await Promise.all([
+      getTrendingMovies(),
+      getPopularMovies(),
+      getTopRatedMovies(),
+      getNowPlayingMovies(),
+      getUpcomingMovies(),
+    ]);
+
+    setSections([
+      { title: 'Trending Now', movies: trending, loading: false },
+      { title: 'Popular', movies: popular, loading: false },
+      { title: 'Top Rated', movies: topRated, loading: false },
+      { title: 'Now Playing', movies: nowPlaying, loading: false },
+      { title: 'Upcoming', movies: upcoming, loading: false },
+    ]);
   };
 
-  const renderMovie = ({ item }: { item: Movie }) => (
+  const renderMovieItem = ({ item }: { item: Movie }) => (
     <TouchableOpacity
       style={styles.movieCard}
       onPress={() => router.push(`/movie/${item.id}`)}
@@ -36,20 +67,42 @@ export default function HomeScreen() {
         />
       ) : (
         <View style={[styles.poster, styles.noPoster]}>
-          <Ionicons name="film-outline" size={40} color="#666" />
+          <Ionicons name="film-outline" size={32} color="#666" />
         </View>
       )}
       <View style={styles.movieInfo}>
         <Text style={styles.movieTitle} numberOfLines={2}>{item.title}</Text>
         <View style={styles.rating}>
-          <Ionicons name="star" size={14} color="#ffd700" />
+          <Ionicons name="star" size={12} color="#ffd700" />
           <Text style={styles.ratingText}>{item.vote_average.toFixed(1)}</Text>
         </View>
       </View>
     </TouchableOpacity>
   );
 
-  if (loading) {
+  const renderSection = (section: MovieSection, index: number) => (
+    <View key={index} style={styles.section}>
+      <Text style={styles.sectionTitle}>{section.title}</Text>
+      {section.loading ? (
+        <View style={styles.sectionLoading}>
+          <ActivityIndicator size="small" color="#fff" />
+        </View>
+      ) : (
+        <FlatList
+          data={section.movies}
+          renderItem={renderMovieItem}
+          keyExtractor={(item) => `${section.title}-${item.id}`}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.horizontalList}
+        />
+      )}
+    </View>
+  );
+
+  const allLoading = sections.every(section => section.loading);
+
+  if (allLoading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#fff" />
@@ -58,17 +111,12 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={movies}
-        renderItem={renderMovie}
-        keyExtractor={(item) => item.id.toString()}
-        numColumns={2}
-        contentContainerStyle={styles.listContainer}
-        columnWrapperStyle={styles.columnWrapper}
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
+    <ScrollView 
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+      {sections.map((section, index) => renderSection(section, index))}
+    </ScrollView>
   );
 }
 
