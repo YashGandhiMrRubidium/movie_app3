@@ -52,6 +52,81 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+# TMDB Proxy Endpoints
+import aiohttp
+
+TMDB_API_KEY = '3406c10b71da1ab29ee99578486e4280'
+TMDB_BASE_URL = 'https://api.themoviedb.org/3'
+
+@api_router.get("/movies/trending")
+async def get_trending_movies():
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/trending/movie/day",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/popular")
+async def get_popular_movies():
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/movie/popular",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/top-rated")
+async def get_top_rated_movies():
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/movie/top_rated",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/now-playing")
+async def get_now_playing_movies():
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/movie/now_playing",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/upcoming")
+async def get_upcoming_movies():
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/movie/upcoming",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/search")
+async def search_movies(query: str):
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/search/movie",
+            params={"api_key": TMDB_API_KEY, "query": query}
+        ) as response:
+            data = await response.json()
+            return data.get('results', [])
+
+@api_router.get("/movies/{movie_id}")
+async def get_movie_details(movie_id: int):
+    async with aiohttp.ClientSession() as session:
+        async with session.get(
+            f"{TMDB_BASE_URL}/movie/{movie_id}",
+            params={"api_key": TMDB_API_KEY}
+        ) as response:
+            return await response.json()
+
 # Include the router in the main app
 app.include_router(api_router)
 
